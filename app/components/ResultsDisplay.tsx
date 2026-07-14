@@ -74,19 +74,20 @@ export default function ResultsDisplay({ scores, resume, userName, profileSummar
   };
 
   const getScoreBalance = () => {
+    // Normalize all scores to 0-100 scale
     const scores_obj = {
-      identity: scores.identity.total,
-      targeting: Math.round(scores.targeting.total / 25 * 5),
-      contribution: Math.round(scores.contribution.total / 25 * 5),
-      warmSignal: scores.warmSignal.total,
-      outreach: Math.round(scores.outreach.total / 19 * 5),
-      interview: Math.round(scores.interviewConversion.total / 25 * 5),
-      momentum: Math.round(Math.min(5, scores.momentum.multiplier)),
+      identity: Math.round((scores.identity.total / 15) * 100),
+      targeting: Math.round((scores.targeting.total / 125) * 100),
+      contribution: Math.round((scores.contribution.total / 125) * 100),
+      warmSignal: Math.round((scores.warmSignal.total / 15) * 100),
+      outreach: Math.round((scores.outreach.total / 19) * 100),
+      interview: Math.round((scores.interviewConversion.total / 25) * 100),
+      momentum: Math.round(Math.min(100, scores.momentum.multiplier)),
     };
 
     const highest = Math.max(...Object.values(scores_obj));
     const lowest = Math.min(...Object.values(scores_obj));
-    const average = Object.values(scores_obj).reduce((a, b) => a + b) / Object.keys(scores_obj).length;
+    const average = Math.round(Object.values(scores_obj).reduce((a, b) => a + b) / Object.keys(scores_obj).length);
 
     return { scores_obj, highest, lowest, average };
   };
@@ -112,26 +113,30 @@ export default function ResultsDisplay({ scores, resume, userName, profileSummar
       </div>
 
       {/* Profile Strength Analysis */}
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
-        <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-4">
+      <div className="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 p-6 dark:border-blue-700 dark:bg-blue-900/20">
+        <h2 className="text-xl font-bold text-blue-900 dark:text-blue-200 mb-4">
           Profile Strength Analysis
         </h2>
         <div className="grid grid-cols-2 gap-4">
-          <div className="rounded bg-blue-50 p-4 dark:bg-blue-900/20">
-            <div className="text-sm text-zinc-600 dark:text-zinc-400">Overall Profile Strength</div>
-            <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-1">{Math.round(balance.average)}/5</div>
+          <div className="rounded bg-white border border-blue-200 p-4 dark:bg-blue-800 dark:border-blue-600">
+            <div className="text-sm text-blue-700 dark:text-blue-200">Overall Profile Strength</div>
+            <div className="text-4xl font-bold text-blue-600 dark:text-blue-300 mt-1">{balance.average}</div>
+            <div className="text-xs text-blue-600 dark:text-blue-300">/100</div>
           </div>
-          <div className="rounded bg-green-50 p-4 dark:bg-green-900/20">
-            <div className="text-sm text-zinc-600 dark:text-zinc-400">Highest Score Component</div>
-            <div className="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">{balance.highest}/5</div>
+          <div className="rounded bg-white border border-blue-200 p-4 dark:bg-blue-800 dark:border-blue-600">
+            <div className="text-sm text-blue-700 dark:text-blue-200">Highest Component</div>
+            <div className="text-4xl font-bold text-blue-600 dark:text-blue-300 mt-1">{balance.highest}</div>
+            <div className="text-xs text-blue-600 dark:text-blue-300">/100</div>
           </div>
-          <div className="rounded bg-amber-50 p-4 dark:bg-amber-900/20">
-            <div className="text-sm text-zinc-600 dark:text-zinc-400">Lowest Score Component</div>
-            <div className="text-3xl font-bold text-amber-600 dark:text-amber-400 mt-1">{balance.lowest}/5</div>
+          <div className="rounded bg-white border border-blue-200 p-4 dark:bg-blue-800 dark:border-blue-600">
+            <div className="text-sm text-blue-700 dark:text-blue-200">Lowest Component</div>
+            <div className="text-4xl font-bold text-blue-600 dark:text-blue-300 mt-1">{balance.lowest}</div>
+            <div className="text-xs text-blue-600 dark:text-blue-300">/100</div>
           </div>
-          <div className="rounded bg-purple-50 p-4 dark:bg-purple-900/20">
-            <div className="text-sm text-zinc-600 dark:text-zinc-400">Balance Gap</div>
-            <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-1">{balance.highest - balance.lowest}</div>
+          <div className="rounded bg-white border border-blue-200 p-4 dark:bg-blue-800 dark:border-blue-600">
+            <div className="text-sm text-blue-700 dark:text-blue-200">Balance Gap</div>
+            <div className="text-4xl font-bold text-blue-600 dark:text-blue-300 mt-1">{balance.highest - balance.lowest}</div>
+            <div className="text-xs text-blue-600 dark:text-blue-300">points</div>
           </div>
         </div>
       </div>
@@ -308,8 +313,8 @@ export default function ResultsDisplay({ scores, resume, userName, profileSummar
       </div>
 
       {/* Component Balance Breakdown */}
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
-        <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-4">
+      <div className="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 p-6 dark:border-blue-700 dark:bg-blue-900/20">
+        <h2 className="text-xl font-bold text-blue-900 dark:text-blue-200 mb-4">
           Component Balance Breakdown
         </h2>
         <div className="space-y-4">
@@ -324,26 +329,26 @@ export default function ResultsDisplay({ scores, resume, userName, profileSummar
               momentum: 'Momentum (M)',
             }[key] || key;
 
-            return <ScoreBar key={key} label={label} score={score} maxScore={5} />;
+            return <ScoreBar key={key} label={label} score={score} maxScore={100} />;
           })}
         </div>
         <div className="mt-6 grid grid-cols-3 gap-4">
-          <div className="rounded bg-slate-50 p-3 dark:bg-slate-700">
-            <div className="text-xs text-zinc-600 dark:text-zinc-400">Balance Type</div>
-            <div className="text-sm font-semibold text-zinc-900 dark:text-white mt-1">
-              {balance.highest - balance.lowest <= 1 ? 'Excellent Balance' : balance.highest - balance.lowest <= 2 ? 'Good Balance' : 'Needs Focus'}
+          <div className="rounded bg-white border border-blue-200 p-3 dark:bg-blue-800 dark:border-blue-600">
+            <div className="text-xs text-blue-700 dark:text-blue-200">Balance Quality</div>
+            <div className="text-sm font-semibold text-blue-900 dark:text-blue-100 mt-1">
+              {balance.highest - balance.lowest <= 20 ? 'Excellent' : balance.highest - balance.lowest <= 40 ? 'Good' : 'Needs Work'}
             </div>
           </div>
-          <div className="rounded bg-slate-50 p-3 dark:bg-slate-700">
-            <div className="text-xs text-zinc-600 dark:text-zinc-400">Recommended Priority</div>
-            <div className="text-sm font-semibold text-zinc-900 dark:text-white mt-1">
-              {balance.lowest <= 1.5 ? 'Critical Low Areas' : balance.lowest <= 2.5 ? 'Develop Weak Areas' : 'Optimize Strengths'}
+          <div className="rounded bg-white border border-blue-200 p-3 dark:bg-blue-800 dark:border-blue-600">
+            <div className="text-xs text-blue-700 dark:text-blue-200">Priority Areas</div>
+            <div className="text-sm font-semibold text-blue-900 dark:text-blue-100 mt-1">
+              {balance.lowest <= 30 ? 'Build Weak Areas' : balance.lowest <= 60 ? 'Strengthen All' : 'Optimize'}
             </div>
           </div>
-          <div className="rounded bg-slate-50 p-3 dark:bg-slate-700">
-            <div className="text-xs text-zinc-600 dark:text-zinc-400">Next Steps</div>
-            <div className="text-sm font-semibold text-zinc-900 dark:text-white mt-1">
-              {balance.lowest <= 2 ? 'Foundation Build' : 'Enhancement Phase'}
+          <div className="rounded bg-white border border-blue-200 p-3 dark:bg-blue-800 dark:border-blue-600">
+            <div className="text-xs text-blue-700 dark:text-blue-200">Focus Phase</div>
+            <div className="text-sm font-semibold text-blue-900 dark:text-blue-100 mt-1">
+              {balance.lowest <= 40 ? 'Foundation' : 'Enhancement'}
             </div>
           </div>
         </div>

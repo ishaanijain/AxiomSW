@@ -53,9 +53,9 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-md space-y-6">
+    <div className="w-full max-w-md space-y-4">
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <label htmlFor="password" className="block text-sm font-semibold text-blue-900 dark:text-blue-100">
           Access Password
         </label>
         <input
@@ -67,14 +67,14 @@ export default function LoginForm() {
             setPassword(e.target.value);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Enter the access password"
+          placeholder="Enter password"
           disabled={loading}
-          className="mt-2 w-full px-4 py-2 rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 disabled:opacity-50"
+          className="mt-2 w-full px-4 py-3 rounded-lg border-2 border-blue-300 bg-white text-blue-900 placeholder-blue-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400/30 dark:border-blue-600 dark:bg-blue-900/20 dark:text-blue-100 dark:placeholder-blue-300 disabled:opacity-50"
         />
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg bg-red-100 border border-red-300 p-4 text-sm text-red-800 dark:bg-red-900/30 dark:border-red-700 dark:text-red-200">
           {error}
         </div>
       )}
@@ -83,7 +83,7 @@ export default function LoginForm() {
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50"
+        className="w-full rounded-lg bg-gradient-to-r from-blue-400 to-blue-500 px-4 py-3 font-semibold text-white hover:from-blue-500 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400/50 disabled:opacity-50 transition-all"
       >
         {loading ? 'Authenticating...' : 'Enter'}
       </button>

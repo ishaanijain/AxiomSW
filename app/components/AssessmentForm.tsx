@@ -503,13 +503,13 @@ export default function AssessmentForm() {
   return (
     <div className="w-full max-w-2xl space-y-6">
       <div className="space-y-2">
-        <div className="flex justify-between text-sm font-medium text-zinc-600 dark:text-zinc-400">
+        <div className="flex justify-between text-sm font-medium text-blue-700 dark:text-blue-300">
           <span>Step {step} of {totalSteps}</span>
           <span>{Math.round((step / totalSteps) * 100)}%</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+        <div className="h-3 overflow-hidden rounded-full bg-blue-200 dark:bg-blue-700">
           <div
-            className="h-full bg-blue-600 transition-all duration-300"
+            className="h-full bg-gradient-to-r from-blue-400 to-blue-500 transition-all duration-300"
             style={{ width: `${(step / totalSteps) * 100}%` }}
           />
         </div>
@@ -518,77 +518,58 @@ export default function AssessmentForm() {
       <div className="space-y-4">
         {step === 1 && (
           <div>
-            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white mb-4">
+            <h2 className="text-2xl font-semibold text-blue-900 dark:text-blue-100 mb-2">
               Your Resume / Profile
             </h2>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
-              Upload a file or paste your resume, LinkedIn profile summary, or professional information.
+            <p className="text-sm text-blue-700 dark:text-blue-200 mb-6">
+              Paste your resume, LinkedIn profile summary, or professional information below.
             </p>
 
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-                📁 Upload Resume File
-              </label>
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx,.txt"
-                onChange={handleFileUpload}
-                disabled={loading}
-                className="block w-full px-4 py-2 rounded-lg border border-zinc-300 bg-white text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white disabled:opacity-50 cursor-pointer"
-              />
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2">
-                Supported: PDF, DOCX, DOC, TXT (Max 5MB)
-              </p>
-            </div>
-
-            <div className="flex items-center gap-4 mb-4">
-              <div className="flex-1 border-t border-zinc-300 dark:border-zinc-600"></div>
-              <span className="text-sm text-zinc-500 dark:text-zinc-400">OR</span>
-              <div className="flex-1 border-t border-zinc-300 dark:border-zinc-600"></div>
-            </div>
-
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-              ✏️ Paste Resume Text
+            <label className="block text-sm font-medium text-blue-900 dark:text-blue-100 mb-3">
+              📋 Paste Your Resume Text
             </label>
             <textarea
               value={resume}
               onChange={handleResumeChange}
-              placeholder="Or paste your resume text directly here..."
-              className="w-full h-48 px-4 py-3 rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400"
+              placeholder="Paste your resume or professional profile here..."
+              className="w-full h-64 px-4 py-3 rounded-lg border-2 border-blue-300 bg-white text-blue-900 placeholder-blue-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400/30 dark:border-blue-600 dark:bg-blue-900/20 dark:text-blue-100 dark:placeholder-blue-300"
             />
+            <p className="text-xs text-blue-600 dark:text-blue-300 mt-2">
+              Include your name, education, experience, skills, and publications for the best assessment.
+            </p>
           </div>
         )}
 
         {step > 1 && currentQuestionSet && (
           <div>
-            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white mb-2">
+            <h2 className="text-2xl font-semibold text-blue-900 dark:text-blue-100 mb-2">
               {currentQuestionSet.title}
             </h2>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-6">
+            <p className="text-sm text-blue-700 dark:text-blue-200 mb-6">
               {currentQuestionSet.description}
             </p>
 
             <div className="space-y-6">
               {currentQuestionSet.questions.map((question: Question) => (
-                <div key={question.key}>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                <div key={question.key} className="p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700">
+                  <label className="block text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">
                     {question.label}
                   </label>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+                  <p className="text-xs text-blue-700 dark:text-blue-300 mb-4">
                     {question.help}
                   </p>
                   <div className="space-y-2">
                     {question.options.map((option) => (
-                      <label key={option.value} className="flex items-center space-x-3 cursor-pointer">
+                      <label key={option.value} className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-blue-100 dark:hover:bg-blue-800 rounded transition-colors">
                         <input
                           type="radio"
                           name={question.key}
                           value={option.value}
                           checked={answers[question.key] === option.value}
                           onChange={(e) => handleAnswerChange(question.key, Number(e.target.value))}
-                          className="w-4 h-4"
+                          className="w-4 h-4 accent-blue-500"
                         />
-                        <span className="text-sm text-zinc-700 dark:text-zinc-300">
+                        <span className="text-sm text-blue-800 dark:text-blue-200">
                           {option.label}
                         </span>
                       </label>
@@ -602,7 +583,7 @@ export default function AssessmentForm() {
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg bg-red-100 border border-red-300 p-4 text-sm text-red-800 dark:bg-red-900/30 dark:border-red-700 dark:text-red-200">
           {error}
         </div>
       )}
@@ -611,7 +592,7 @@ export default function AssessmentForm() {
         <button
           onClick={handlePrev}
           disabled={step === 1}
-          className="rounded-lg border border-zinc-300 px-6 py-2 font-medium text-zinc-700 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          className="rounded-lg border-2 border-blue-300 px-6 py-3 font-medium text-blue-700 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-400/50 disabled:opacity-50 dark:border-blue-600 dark:text-blue-200 dark:hover:bg-blue-900/30 transition-colors"
         >
           Previous
         </button>
@@ -620,14 +601,14 @@ export default function AssessmentForm() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="rounded-lg bg-green-600 px-6 py-2 font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500/50 disabled:opacity-50"
+            className="rounded-lg bg-gradient-to-r from-blue-400 to-blue-500 px-6 py-3 font-medium text-white hover:from-blue-500 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400/50 disabled:opacity-50 transition-all"
           >
             {loading ? 'Calculating...' : 'Complete Assessment'}
           </button>
         ) : (
           <button
             onClick={handleNext}
-            className="rounded-lg bg-blue-600 px-6 py-2 font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            className="rounded-lg bg-gradient-to-r from-blue-400 to-blue-500 px-6 py-3 font-medium text-white hover:from-blue-500 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all"
           >
             Next
           </button>
