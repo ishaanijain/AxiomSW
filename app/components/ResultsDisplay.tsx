@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import type { AxiomScoreBreakdown } from '@/lib/types';
 
 interface ResultsDisplayProps {
@@ -94,8 +95,51 @@ export default function ResultsDisplay({ scores, resume, userName, profileSummar
 
   const balance = getScoreBalance();
 
+  // Prepare data for charts
+  const componentChartData = [
+    { name: 'Identity', value: balance.scores_obj.identity },
+    { name: 'Targeting', value: balance.scores_obj.targeting },
+    { name: 'Contribution', value: balance.scores_obj.contribution },
+    { name: 'Warm Signal', value: balance.scores_obj.warmSignal },
+    { name: 'Outreach', value: balance.scores_obj.outreach },
+    { name: 'Interview', value: balance.scores_obj.interview },
+    { name: 'Momentum', value: balance.scores_obj.momentum },
+  ];
+
+  const radarData = componentChartData;
+
+  // Generate summary based on scores
+  const generateSummary = () => {
+    const score = scores.finalScore;
+    let summary = '';
+
+    if (score >= 80) {
+      summary = `Exceptional profile ready for immediate outreach to top-tier institutions. Your strong scores across all dimensions position you as a competitive candidate for prestigious research opportunities.`;
+    } else if (score >= 65) {
+      summary = `Strong research profile with solid fundamentals across most dimensions. Focus on strengthening your weaker areas to increase competitiveness for top-tier placements.`;
+    } else if (score >= 50) {
+      summary = `Solid foundation with clear areas for development. Prioritize building strength in lower-scoring components while leveraging your existing strengths.`;
+    } else if (score >= 35) {
+      summary = `Developing profile with significant growth potential. Focus on foundational elements and systematically improve each dimension of your research presence.`;
+    } else {
+      summary = `Foundation-building phase. Begin by strengthening core dimensions - establish clear research identity, build public presence, and develop targeted outreach strategy.`;
+    }
+
+    return summary;
+  };
+
   return (
     <div className="w-full max-w-4xl space-y-8">
+      {/* Personalized Greeting */}
+      <div className="rounded-lg border-2 border-blue-300 bg-gradient-to-r from-blue-100 to-blue-50 p-8 dark:border-blue-700 dark:bg-gradient-to-r dark:from-blue-900/30 dark:to-blue-900/10">
+        <h1 className="text-4xl font-bold text-blue-900 dark:text-blue-100 mb-2">
+          Hello {displayName}! 👋
+        </h1>
+        <p className="text-lg text-blue-800 dark:text-blue-200">
+          This is your <span className="font-bold text-xl text-blue-600 dark:text-blue-300">AXIOM Score: {scores.finalScore}</span>
+        </p>
+      </div>
+
       {/* Final Score Card */}
       <div className={`rounded-lg border-2 border-zinc-200 bg-gradient-to-br ${getBackgroundGradient(scores.finalScore)} p-8 dark:border-zinc-700`}>
         <h1 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">
@@ -281,6 +325,54 @@ export default function ResultsDisplay({ scores, resume, userName, profileSummar
         </div>
       </div>
 
+      {/* Profile Balance Radar Chart */}
+      <div className="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 p-6 dark:border-blue-700 dark:bg-blue-900/20">
+        <h2 className="text-xl font-bold text-blue-900 dark:text-blue-200 mb-6">
+          📊 Profile Balance Visualization
+        </h2>
+        <div className="w-full h-96 flex justify-center">
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart data={radarData}>
+              <PolarGrid stroke="#93c5fd" />
+              <PolarAngleAxis dataKey="name" stroke="#1e40af" />
+              <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#60a5fa" />
+              <Radar name="Score" dataKey="value" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.6} />
+              <Tooltip
+                contentStyle={{ backgroundColor: '#eff6ff', border: '2px solid #93c5fd', borderRadius: '8px' }}
+                formatter={(value) => [`${value}/100`, 'Score']}
+              />
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="text-sm text-blue-700 dark:text-blue-300 text-center mt-4">
+          Visual representation of all 7 assessment dimensions on a 0-100 scale
+        </p>
+      </div>
+
+      {/* Component Scores Bar Chart */}
+      <div className="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 p-6 dark:border-blue-700 dark:bg-blue-900/20">
+        <h2 className="text-xl font-bold text-blue-900 dark:text-blue-200 mb-6">
+          📈 Component Scores Breakdown
+        </h2>
+        <div className="w-full h-80 flex justify-center">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={componentChartData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#93c5fd" />
+              <XAxis dataKey="name" stroke="#1e40af" />
+              <YAxis domain={[0, 100]} stroke="#1e40af" />
+              <Tooltip
+                contentStyle={{ backgroundColor: '#eff6ff', border: '2px solid #93c5fd', borderRadius: '8px' }}
+                formatter={(value) => [`${value}/100`, 'Score']}
+              />
+              <Bar dataKey="value" fill="#3b82f6" radius={[8, 8, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="text-sm text-blue-700 dark:text-blue-300 text-center mt-4">
+          Individual component scores helping identify strengths and areas for improvement
+        </p>
+      </div>
+
       {/* Strengths & Improvements */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="rounded-lg border border-green-200 bg-green-50 p-6 dark:border-green-800 dark:bg-green-900/20">
@@ -350,6 +442,74 @@ export default function ResultsDisplay({ scores, resume, userName, profileSummar
             <div className="text-sm font-semibold text-blue-900 dark:text-blue-100 mt-1">
               {balance.lowest <= 40 ? 'Foundation' : 'Enhancement'}
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Comprehensive Summary */}
+      <div className="rounded-lg border-2 border-blue-300 bg-gradient-to-br from-blue-100 to-blue-50 p-8 dark:border-blue-700 dark:bg-blue-900/20">
+        <h2 className="text-2xl font-bold text-blue-900 dark:text-blue-100 mb-4">
+          📋 Your Assessment Summary
+        </h2>
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-200 mb-3">
+              Overall Assessment
+            </h3>
+            <p className="text-blue-800 dark:text-blue-300 leading-relaxed">
+              {generateSummary()}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-lg bg-white border border-blue-200 p-4 dark:bg-blue-900/30 dark:border-blue-600">
+              <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Your Strongest Areas</h4>
+              <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
+                {componentChartData
+                  .sort((a, b) => b.value - a.value)
+                  .slice(0, 3)
+                  .map((comp, i) => (
+                    <li key={i}>
+                      • {comp.name}: <span className="font-semibold text-blue-600 dark:text-blue-200">{comp.value}/100</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+
+            <div className="rounded-lg bg-white border border-blue-200 p-4 dark:bg-blue-900/30 dark:border-blue-600">
+              <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Areas to Develop</h4>
+              <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
+                {componentChartData
+                  .sort((a, b) => a.value - b.value)
+                  .slice(0, 3)
+                  .map((comp, i) => (
+                    <li key={i}>
+                      • {comp.name}: <span className="font-semibold text-blue-600 dark:text-blue-200">{comp.value}/100</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-white border border-blue-200 p-4 dark:bg-blue-900/30 dark:border-blue-600">
+            <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-3">Next Steps</h4>
+            <ol className="text-sm text-blue-800 dark:text-blue-300 space-y-2 list-decimal list-inside">
+              {balance.lowest <= 40 ? (
+                <>
+                  <li>Focus on building strength in weaker dimensions</li>
+                  <li>Develop a clear research identity and narrative</li>
+                  <li>Create public signals of your research capability</li>
+                  <li>Establish warm connections before outreach</li>
+                </>
+              ) : (
+                <>
+                  <li>Optimize your strongest areas for maximum impact</li>
+                  <li>Refine your outreach strategy and messaging</li>
+                  <li>Build deeper engagement with target researchers</li>
+                  <li>Strengthen interview preparation and follow-up</li>
+                </>
+              )}
+            </ol>
           </div>
         </div>
       </div>
