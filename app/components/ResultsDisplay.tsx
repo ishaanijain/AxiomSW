@@ -6,14 +6,20 @@ import type { AxiomScoreBreakdown } from '@/lib/types';
 interface ResultsDisplayProps {
   scores: AxiomScoreBreakdown;
   resume?: string;
+  userName?: string;
+  profileSummary?: string;
 }
 
-export default function ResultsDisplay({ scores, resume }: ResultsDisplayProps) {
+export default function ResultsDisplay({ scores, resume, userName, profileSummary }: ResultsDisplayProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Use provided values or fallback to scores if available
+  const displayName = userName || scores.userName || 'Researcher';
+  const displaySummary = profileSummary || scores.profileSummary || resume || '';
 
   if (!mounted) return null;
 
@@ -58,9 +64,38 @@ export default function ResultsDisplay({ scores, resume }: ResultsDisplayProps) 
     </div>
   );
 
+  // Calculate profile strength and balance
+  const getTierLabel = (score: number) => {
+    if (score >= 80) return 'Tier 1: Ready for top-tier labs (MIT, Stanford, CMU)';
+    if (score >= 65) return 'Tier 2: Ready for strong labs (R1 universities)';
+    if (score >= 50) return 'Tier 3: Ready for research opportunities';
+    if (score >= 35) return 'Tier 4: Building foundation for placements';
+    return 'Foundation: Focus on core improvements first';
+  };
+
+  const getScoreBalance = () => {
+    const scores_obj = {
+      identity: scores.identity.total,
+      targeting: Math.round(scores.targeting.total / 25 * 5),
+      contribution: Math.round(scores.contribution.total / 25 * 5),
+      warmSignal: scores.warmSignal.total,
+      outreach: Math.round(scores.outreach.total / 19 * 5),
+      interview: Math.round(scores.interviewConversion.total / 25 * 5),
+      momentum: Math.round(Math.min(5, scores.momentum.multiplier)),
+    };
+
+    const highest = Math.max(...Object.values(scores_obj));
+    const lowest = Math.min(...Object.values(scores_obj));
+    const average = Object.values(scores_obj).reduce((a, b) => a + b) / Object.keys(scores_obj).length;
+
+    return { scores_obj, highest, lowest, average };
+  };
+
+  const balance = getScoreBalance();
+
   return (
     <div className="w-full max-w-4xl space-y-8">
-      {/* Final Score */}
+      {/* Final Score Card */}
       <div className={`rounded-lg border-2 border-zinc-200 bg-gradient-to-br ${getBackgroundGradient(scores.finalScore)} p-8 dark:border-zinc-700`}>
         <h1 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">
           AXIOM Placement Score
@@ -68,24 +103,52 @@ export default function ResultsDisplay({ scores, resume }: ResultsDisplayProps) 
         <div className={`text-6xl font-bold ${getScoreColor(scores.finalScore)}`}>
           {scores.finalScore}
         </div>
-        <p className="text-lg text-zinc-600 dark:text-zinc-400 mt-6 leading-relaxed">
+        <p className="text-lg text-zinc-600 dark:text-zinc-400 mt-4 font-semibold">
+          {getTierLabel(scores.finalScore)}
+        </p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-6 leading-relaxed">
           {scores.recommendation}
         </p>
       </div>
 
+      {/* Profile Strength Analysis */}
+      <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+        <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-4">
+          Profile Strength Analysis
+        </h2>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="rounded bg-blue-50 p-4 dark:bg-blue-900/20">
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">Overall Profile Strength</div>
+            <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-1">{Math.round(balance.average)}/5</div>
+          </div>
+          <div className="rounded bg-green-50 p-4 dark:bg-green-900/20">
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">Highest Score Component</div>
+            <div className="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">{balance.highest}/5</div>
+          </div>
+          <div className="rounded bg-amber-50 p-4 dark:bg-amber-900/20">
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">Lowest Score Component</div>
+            <div className="text-3xl font-bold text-amber-600 dark:text-amber-400 mt-1">{balance.lowest}/5</div>
+          </div>
+          <div className="rounded bg-purple-50 p-4 dark:bg-purple-900/20">
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">Balance Gap</div>
+            <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-1">{balance.highest - balance.lowest}</div>
+          </div>
+        </div>
+      </div>
+
       {/* Profile Summary */}
-      {resume && resume.length > 0 && (
+      {displaySummary && displaySummary.length > 0 && (
         <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
           <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-4">
-            About Your Profile
+            Hello, {displayName}!
           </h2>
           <div className="prose prose-sm dark:prose-invert max-w-none">
-            <p className="text-zinc-700 dark:text-zinc-300 line-clamp-3">
-              {resume}
+            <p className="text-zinc-700 dark:text-zinc-300">
+              {displaySummary}
             </p>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-3 italic">
-            Assessment based on the resume/profile you provided ({resume.length} characters)
+            Assessment based on the resume/profile you provided
           </p>
         </div>
       )}
@@ -241,6 +304,48 @@ export default function ResultsDisplay({ scores, resume }: ResultsDisplayProps) 
               </li>
             ))}
           </ul>
+        </div>
+      </div>
+
+      {/* Component Balance Breakdown */}
+      <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+        <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-4">
+          Component Balance Breakdown
+        </h2>
+        <div className="space-y-4">
+          {Object.entries(balance.scores_obj).map(([key, score]) => {
+            const label = {
+              identity: 'Identity (I)',
+              targeting: 'Targeting (T)',
+              contribution: 'Contribution (C)',
+              warmSignal: 'Warm Signal (W)',
+              outreach: 'Outreach Quality (Q)',
+              interview: 'Interview Conv. (IC)',
+              momentum: 'Momentum (M)',
+            }[key] || key;
+
+            return <ScoreBar key={key} label={label} score={score} maxScore={5} />;
+          })}
+        </div>
+        <div className="mt-6 grid grid-cols-3 gap-4">
+          <div className="rounded bg-slate-50 p-3 dark:bg-slate-700">
+            <div className="text-xs text-zinc-600 dark:text-zinc-400">Balance Type</div>
+            <div className="text-sm font-semibold text-zinc-900 dark:text-white mt-1">
+              {balance.highest - balance.lowest <= 1 ? 'Excellent Balance' : balance.highest - balance.lowest <= 2 ? 'Good Balance' : 'Needs Focus'}
+            </div>
+          </div>
+          <div className="rounded bg-slate-50 p-3 dark:bg-slate-700">
+            <div className="text-xs text-zinc-600 dark:text-zinc-400">Recommended Priority</div>
+            <div className="text-sm font-semibold text-zinc-900 dark:text-white mt-1">
+              {balance.lowest <= 1.5 ? 'Critical Low Areas' : balance.lowest <= 2.5 ? 'Develop Weak Areas' : 'Optimize Strengths'}
+            </div>
+          </div>
+          <div className="rounded bg-slate-50 p-3 dark:bg-slate-700">
+            <div className="text-xs text-zinc-600 dark:text-zinc-400">Next Steps</div>
+            <div className="text-sm font-semibold text-zinc-900 dark:text-white mt-1">
+              {balance.lowest <= 2 ? 'Foundation Build' : 'Enhancement Phase'}
+            </div>
+          </div>
         </div>
       </div>
 

@@ -8,6 +8,58 @@ interface ResumeAnalysis {
   researchSpecificity: string;
 }
 
+// Extract name from resume text
+export function extractNameFromResume(resume: string): string {
+  if (!resume || resume.length === 0) return 'Researcher';
+
+  const lines = resume.split('\n');
+
+  // Check first few lines for name patterns
+  for (let i = 0; i < Math.min(3, lines.length); i++) {
+    const line = lines[i].trim();
+
+    // Look for lines with 2-4 capitalized words (likely a name)
+    const nameMatch = line.match(/^([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})/);
+    if (nameMatch) {
+      const potentialName = nameMatch[1];
+      // Skip if it looks like an institution or common keyword
+      if (!/^(Research|PhD|Professor|Dr|Ms|Mr|Mrs|Study|Program|Institute|University)/i.test(potentialName)) {
+        return potentialName;
+      }
+    }
+  }
+
+  return 'Researcher';
+}
+
+// Generate a clean profile summary from resume
+export function generateProfileSummary(resume: string, keyStrengths: string[]): string {
+  if (!resume || resume.length === 0) return 'No profile provided.';
+
+  // Truncate and clean the resume text
+  let summary = resume.trim();
+
+  // If it's more than 500 characters, take first sentence or truncate
+  if (summary.length > 500) {
+    const firstSentence = summary.match(/^[^.!?]*[.!?]/);
+    if (firstSentence) {
+      summary = firstSentence[0];
+    } else {
+      summary = summary.substring(0, 500) + '...';
+    }
+  }
+
+  // Clean up common artifacts from text extraction
+  summary = summary
+    .replace(/%PDF[^%]*/g, '') // Remove PDF headers
+    .replace(/\/[A-Z][a-z]+\s*/g, '') // Remove PDF object markers
+    .replace(/\[.*?\]/g, '') // Remove brackets
+    .replace(/\(.*?FlateDecode.*?\)/g, '') // Remove encoding info
+    .trim();
+
+  return summary.length > 50 ? summary : resume.substring(0, 200);
+}
+
 function analyzeResume(resume: string): ResumeAnalysis {
   const lowerResume = resume.toLowerCase();
 
@@ -219,8 +271,11 @@ export function calculateAxiomScore(input: AssessmentInput): AxiomScoreBreakdown
   // Apply momentum multiplier
   const baseScore = (firstTerm + secondTerm + thirdTerm) * Math.max(1, momentumMultiplier);
 
-  // Normalize to 0-100 scale (adjusted for the complexity of the formula)
-  const finalScore = Math.min(100, Math.round((baseScore / 500) * 100));
+  // Normalize to 0-95 scale (increased denominator to prevent 100, realistic scoring)
+  // Using 1000 as denominator instead of 500 makes it much harder to achieve high scores
+  // Cap at 95 to always leave room for improvement
+  const normalizedScore = Math.round((baseScore / 1000) * 100);
+  const finalScore = Math.min(95, Math.max(0, normalizedScore));
 
   // Generate recommendations
   const { strengths, improvements } = generateInsights(
@@ -235,6 +290,8 @@ export function calculateAxiomScore(input: AssessmentInput): AxiomScoreBreakdown
   );
 
   const recommendation = generateRecommendation(finalScore, identityScore.total, resumeAnalysis);
+  const userName = extractNameFromResume(resume);
+  const profileSummary = generateProfileSummary(resume, strengths);
 
   return {
     identity: identityScore,
@@ -248,6 +305,8 @@ export function calculateAxiomScore(input: AssessmentInput): AxiomScoreBreakdown
     recommendation,
     strengths,
     improvements,
+    userName,
+    profileSummary,
   };
 }
 

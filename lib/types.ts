@@ -63,6 +63,8 @@ export interface AxiomScoreBreakdown {
   recommendation: string;
   strengths: string[];
   improvements: string[];
+  userName?: string;
+  profileSummary?: string;
 }
 
 export interface AssessmentInput {

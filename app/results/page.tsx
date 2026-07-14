@@ -55,7 +55,12 @@ export default function ResultsPage() {
             </p>
           </div>
 
-          <ResultsDisplay scores={result.scores} resume={result.rawAnswers?.resume as string} />
+          <ResultsDisplay
+            scores={result.scores}
+            resume={result.rawAnswers?.resume as string}
+            userName={result.scores.userName}
+            profileSummary={result.scores.profileSummary}
+          />
 
           <div className="flex flex-col gap-4 text-center">
             <button

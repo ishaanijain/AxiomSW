@@ -20,30 +20,37 @@ function validateAssessmentInput(input: AssessmentInput): { valid: boolean; erro
 
     // Check that all required scoring questions have been answered
     const requiredFields = [
+      // Your Research Problem
       'problemSpecificity',
-      'evidenceStrength',
       'directionClarity',
+      // Your Track Record
+      'evidenceStrength',
+      // Your Target Labs
       'hierarchyAccuracy',
       'labHealthScore',
       'specificityOfAlignment',
+      // Your Pre-Work & Outreach
       'fieldAppropriate',
       'depthCalibration',
       'accessibility',
-      'engagementRecency',
-      'recognitionProbability',
-      'technicalCredibility',
       'subjectLineSpecificity',
       'openingHookSpecificity',
       'mutualValueParagraph',
       'volume',
+      // Your Engagement
+      'engagementRecency',
+      'recognitionProbability',
+      // Your Interview Readiness
       'openingValidation',
       'projectWalkQuality',
       'contributionPitch',
       'questionQuality',
       'thankYouEmailValue',
+      // Your Momentum
       'affiliationStack',
       'networkDepth',
       'publicSignalStrength',
+      'completedCycles',
     ];
 
     requiredFields.forEach(field => {
