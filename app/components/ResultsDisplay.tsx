@@ -514,6 +514,103 @@ export default function ResultsDisplay({ scores, resume, userName, profileSummar
         </div>
       </div>
 
+      {/* Component Explanations Glossary */}
+      <div className="rounded-lg border-2 border-blue-300 bg-gradient-to-br from-blue-100 to-blue-50 p-8 dark:border-blue-700 dark:bg-blue-900/20">
+        <h2 className="text-2xl font-bold text-blue-900 dark:text-blue-100 mb-8 text-center">
+          📚 Understanding Your Assessment Components
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Identity */}
+          <div className="rounded-lg bg-white border-2 border-blue-200 p-6 dark:bg-blue-900/30 dark:border-blue-600 hover:shadow-lg transition-shadow">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="text-2xl">🎯</div>
+              <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">Identity (I)</h3>
+            </div>
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              How clearly you articulate your research problem, direction, and evidence of your research capability. A strong identity means you know what you're researching, why it matters, and can prove your expertise.
+            </p>
+          </div>
+
+          {/* Targeting */}
+          <div className="rounded-lg bg-white border-2 border-blue-200 p-6 dark:bg-blue-900/30 dark:border-blue-600 hover:shadow-lg transition-shadow">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="text-2xl">🎪</div>
+              <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">Targeting (T)</h3>
+            </div>
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              How well you understand and select the right research labs and advisors for your goals. This includes knowing the lab hierarchy, funding status, and alignment with your research interests.
+            </p>
+          </div>
+
+          {/* Contribution */}
+          <div className="rounded-lg bg-white border-2 border-blue-200 p-6 dark:bg-blue-900/30 dark:border-blue-600 hover:shadow-lg transition-shadow">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="text-2xl">🏗️</div>
+              <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">Contribution (C)</h3>
+            </div>
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              The strength and relevance of your research outputs and artifacts (papers, projects, code). This demonstrates what you've actually built, discovered, or created in your field.
+            </p>
+          </div>
+
+          {/* Warm Signal */}
+          <div className="rounded-lg bg-white border-2 border-blue-200 p-6 dark:bg-blue-900/30 dark:border-blue-600 hover:shadow-lg transition-shadow">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="text-2xl">🔥</div>
+              <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">Warm Signal (W)</h3>
+            </div>
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              How likely a researcher is to recognize and remember you. This comes from prior engagement (comments, discussions, events) that makes you a known contact rather than a cold outreach.
+            </p>
+          </div>
+
+          {/* Outreach Quality */}
+          <div className="rounded-lg bg-white border-2 border-blue-200 p-6 dark:bg-blue-900/30 dark:border-blue-600 hover:shadow-lg transition-shadow">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="text-2xl">✉️</div>
+              <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">Outreach Quality (Q)</h3>
+            </div>
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              How compelling and personalized your outreach emails and messages are. Strong outreach has specific subject lines, relevant openings, mutual value propositions, and consistent follow-up.
+            </p>
+          </div>
+
+          {/* Interview Conversion */}
+          <div className="rounded-lg bg-white border-2 border-blue-200 p-6 dark:bg-blue-900/30 dark:border-blue-600 hover:shadow-lg transition-shadow">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="text-2xl">🤝</div>
+              <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">Interview Conversion (IC)</h3>
+            </div>
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              How well you perform in conversations and interviews. This includes explaining your research clearly, discussing projects in depth, articulating your contributions, and asking thoughtful follow-up questions.
+            </p>
+          </div>
+
+          {/* Momentum */}
+          <div className="rounded-lg bg-white border-2 border-blue-200 p-6 dark:bg-blue-900/30 dark:border-blue-600 hover:shadow-lg transition-shadow">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="text-2xl">🚀</div>
+              <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">Momentum (M)</h3>
+            </div>
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              The multiplier effect from your reputation, network, and past successes. This includes prestigious affiliations (MIT, Stanford), strong professional network, public visibility, and a track record of successful placements.
+            </p>
+          </div>
+
+          {/* Volume & Quality Note */}
+          <div className="rounded-lg bg-white border-2 border-blue-200 p-6 dark:bg-blue-900/30 dark:border-blue-600 hover:shadow-lg transition-shadow md:col-span-2">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="text-2xl">📊</div>
+              <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">Volume (V) & Quality (Q) Note</h3>
+            </div>
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              Volume refers to the quantity and consistency of your outreach efforts (how many researchers you contact, how often you engage). Quality refers to how well-crafted, personalized, and impactful your outreach is. Together, they determine your overall reach effectiveness.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Formula Reference */}
       <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-700 dark:bg-zinc-800">
         <h3 className="text-sm font-semibold text-zinc-900 dark:text-white mb-2">
