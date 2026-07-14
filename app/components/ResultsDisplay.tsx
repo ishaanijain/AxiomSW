@@ -1,0 +1,262 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import type { AxiomScoreBreakdown } from '@/lib/types';
+
+interface ResultsDisplayProps {
+  scores: AxiomScoreBreakdown;
+  resume?: string;
+}
+
+export default function ResultsDisplay({ scores, resume }: ResultsDisplayProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
+  const getScoreColor = (score: number, maxScore: number = 100) => {
+    const percentage = (score / maxScore) * 100;
+    if (percentage >= 80) return 'text-green-600 dark:text-green-400';
+    if (percentage >= 60) return 'text-blue-600 dark:text-blue-400';
+    if (percentage >= 40) return 'text-yellow-600 dark:text-yellow-400';
+    return 'text-red-600 dark:text-red-400';
+  };
+
+  const getProgressColor = (score: number, maxScore: number = 100) => {
+    const percentage = (score / maxScore) * 100;
+    if (percentage >= 80) return 'bg-green-600';
+    if (percentage >= 60) return 'bg-blue-600';
+    if (percentage >= 40) return 'bg-yellow-600';
+    return 'bg-red-600';
+  };
+
+  const getBackgroundGradient = (score: number) => {
+    const percentage = (score / 100) * 100;
+    if (percentage >= 80) return 'from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20';
+    if (percentage >= 60) return 'from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20';
+    if (percentage >= 40) return 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20';
+    return 'from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20';
+  };
+
+  const ScoreBar = ({ label, score, maxScore = 100 }: { label: string; score: number; maxScore?: number }) => (
+    <div className="space-y-2">
+      <div className="flex justify-between text-sm">
+        <span className="font-medium text-zinc-700 dark:text-zinc-300">{label}</span>
+        <span className={`font-bold ${getScoreColor(score, maxScore)}`}>
+          {score} / {maxScore}
+        </span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+        <div
+          className={`h-full ${getProgressColor(score, maxScore)} transition-all duration-500`}
+          style={{ width: `${(score / maxScore) * 100}%` }}
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="w-full max-w-4xl space-y-8">
+      {/* Final Score */}
+      <div className={`rounded-lg border-2 border-zinc-200 bg-gradient-to-br ${getBackgroundGradient(scores.finalScore)} p-8 dark:border-zinc-700`}>
+        <h1 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">
+          AXIOM Placement Score
+        </h1>
+        <div className={`text-6xl font-bold ${getScoreColor(scores.finalScore)}`}>
+          {scores.finalScore}
+        </div>
+        <p className="text-lg text-zinc-600 dark:text-zinc-400 mt-6 leading-relaxed">
+          {scores.recommendation}
+        </p>
+      </div>
+
+      {/* Profile Summary */}
+      {resume && resume.length > 0 && (
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-4">
+            About Your Profile
+          </h2>
+          <div className="prose prose-sm dark:prose-invert max-w-none">
+            <p className="text-zinc-700 dark:text-zinc-300 line-clamp-3">
+              {resume}
+            </p>
+          </div>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-3 italic">
+            Assessment based on the resume/profile you provided ({resume.length} characters)
+          </p>
+        </div>
+      )}
+
+      {/* Main Components */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Identity Score */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
+            Identity (I)
+          </h3>
+          <div className="space-y-3">
+            <ScoreBar label="Problem Specificity" score={scores.identity.problemSpecificity} maxScore={5} />
+            <ScoreBar label="Evidence Strength" score={scores.identity.evidenceStrength} maxScore={5} />
+            <ScoreBar label="Direction Clarity" score={scores.identity.directionClarity} maxScore={5} />
+          </div>
+          <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+            <ScoreBar label="Identity Total" score={scores.identity.total} maxScore={15} />
+          </div>
+        </div>
+
+        {/* Targeting Score */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
+            Targeting (T)
+          </h3>
+          <div className="space-y-3">
+            <ScoreBar label="Hierarchy Accuracy" score={scores.targeting.hierarchyAccuracy} maxScore={5} />
+            <ScoreBar label="Lab Health Score" score={scores.targeting.labHealthScore} maxScore={5} />
+            <ScoreBar label="Specificity of Alignment" score={scores.targeting.specificityOfAlignment} maxScore={5} />
+          </div>
+          <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+            <ScoreBar label="Targeting Total (×)" score={scores.targeting.total} maxScore={125} />
+          </div>
+        </div>
+
+        {/* Contribution Score */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
+            Contribution (C)
+          </h3>
+          <div className="space-y-3">
+            <ScoreBar label="Field Appropriate" score={scores.contribution.fieldAppropriate} maxScore={5} />
+            <ScoreBar label="Depth Calibration" score={scores.contribution.depthCalibration} maxScore={5} />
+            <ScoreBar label="Accessibility" score={scores.contribution.accessibility} maxScore={5} />
+          </div>
+          <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+            <ScoreBar label="Contribution Total (×)" score={scores.contribution.total} maxScore={125} />
+          </div>
+        </div>
+
+        {/* Warm Signal Score */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
+            Warm Signal (W)
+          </h3>
+          <div className="space-y-3">
+            <ScoreBar label="Engagement Recency" score={scores.warmSignal.engagementRecency} maxScore={5} />
+            <ScoreBar label="Recognition Probability" score={scores.warmSignal.recognitionProbability} maxScore={5} />
+            <ScoreBar label="Technical Credibility" score={scores.warmSignal.technicalCredibility} maxScore={5} />
+          </div>
+          <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+            <ScoreBar label="Warm Signal Total" score={scores.warmSignal.total} maxScore={15} />
+          </div>
+        </div>
+
+        {/* Outreach Quality */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
+            Outreach Quality (Q)
+          </h3>
+          <div className="space-y-3">
+            <ScoreBar label="Subject Line" score={scores.outreach.subjectLineSpecificity} maxScore={4} />
+            <ScoreBar label="Opening Hook" score={scores.outreach.openingHookSpecificity} maxScore={5} />
+            <ScoreBar label="Mutual Value" score={scores.outreach.mutualValueParagraph} maxScore={5} />
+            <ScoreBar label="Volume" score={scores.outreach.volume} maxScore={5} />
+          </div>
+          <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+            <ScoreBar label="Quality Total" score={scores.outreach.total} maxScore={19} />
+          </div>
+        </div>
+
+        {/* Interview Conversion */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
+            Interview Conversion (IC)
+          </h3>
+          <div className="space-y-3">
+            <ScoreBar label="Opening Validation" score={scores.interviewConversion.openingValidation} maxScore={5} />
+            <ScoreBar label="Project Walk Quality" score={scores.interviewConversion.projectWalkQuality} maxScore={5} />
+            <ScoreBar label="Contribution Pitch" score={scores.interviewConversion.contributionPitch} maxScore={5} />
+            <ScoreBar label="Question Quality" score={scores.interviewConversion.questionQuality} maxScore={5} />
+            <ScoreBar label="Thank You Email" score={scores.interviewConversion.thankYouEmailValue} maxScore={5} />
+          </div>
+          <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+            <ScoreBar label="IC Total" score={scores.interviewConversion.total} maxScore={25} />
+          </div>
+        </div>
+
+        {/* Momentum */}
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800 md:col-span-2">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
+            Momentum Machine (M)
+          </h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{scores.momentum.affiliationStack}</div>
+              <div className="text-sm text-zinc-600 dark:text-zinc-400">Affiliation Stack</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{scores.momentum.networkDepth}</div>
+              <div className="text-sm text-zinc-600 dark:text-zinc-400">Network Depth</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{scores.momentum.publicSignalStrength}</div>
+              <div className="text-sm text-zinc-600 dark:text-zinc-400">Public Signal</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">
+                {scores.momentum.multiplier.toFixed(2)}x
+              </div>
+              <div className="text-sm text-zinc-600 dark:text-zinc-400">Momentum</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Strengths & Improvements */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="rounded-lg border border-green-200 bg-green-50 p-6 dark:border-green-800 dark:bg-green-900/20">
+          <h3 className="text-lg font-semibold text-green-900 dark:text-green-400 mb-4">
+            Strengths
+          </h3>
+          <ul className="space-y-2">
+            {scores.strengths.map((strength, i) => (
+              <li key={i} className="flex gap-3 text-green-800 dark:text-green-300">
+                <span className="text-green-600 dark:text-green-400">✓</span>
+                <span>{strength}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 dark:border-amber-800 dark:bg-amber-900/20">
+          <h3 className="text-lg font-semibold text-amber-900 dark:text-amber-400 mb-4">
+            Areas to Improve
+          </h3>
+          <ul className="space-y-2">
+            {scores.improvements.map((improvement, i) => (
+              <li key={i} className="flex gap-3 text-amber-800 dark:text-amber-300">
+                <span className="text-amber-600 dark:text-amber-400">→</span>
+                <span>{improvement}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Formula Reference */}
+      <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-700 dark:bg-zinc-800">
+        <h3 className="text-sm font-semibold text-zinc-900 dark:text-white mb-2">
+          AXIOM Formula
+        </h3>
+        <code className="text-xs text-zinc-600 dark:text-zinc-400 block">
+          R = ( I × T ) + ( C × W ) + ( V × Q ) × M<sup>n</sup>
+        </code>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-2">
+          where R = Research Placement Outcome, I = Identity, T = Targeting, C = Contribution,
+          W = Warm Signal, V = Volume, Q = Quality, M = Momentum, n = Completed Cycles
+        </p>
+      </div>
+    </div>
+  );
+}
